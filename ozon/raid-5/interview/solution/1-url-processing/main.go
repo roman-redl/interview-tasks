@@ -33,6 +33,7 @@ func main() {
 	for i := 0; i < len(urls); i++ {
 		i := i
 		go func() {
+			defer wg.Done()
 			if sign.Load() == 1 {
 				return
 			}
@@ -40,6 +41,8 @@ func main() {
 			resp, err := http.Get(urls[i])
 			if err != nil {
 				slog.Error("err", "http get", err)
+				ch <- "not ok"
+				return
 			}
 
 			if resp.StatusCode == 200 {
@@ -47,8 +50,6 @@ func main() {
 			} else {
 				ch <- "not ok"
 			}
-
-			wg.Done()
 		}()
 	}
 
